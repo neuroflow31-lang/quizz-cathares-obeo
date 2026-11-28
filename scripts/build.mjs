@@ -69,4 +69,12 @@ EN.DEFIS.forEach((d, i) => { if (d.choices.length !== 3 || !['A', 'B', 'C'].incl
 if (errors) process.exit(1);
 fs.cpSync(path.join(root, 'enfance'), path.join(dist, 'enfance'), { recursive: true });
 console.log(`✓ Enfance : ${EN.DEFIS.length} défis, 4 manches — copié dans dist/enfance/`);
+// Quiz « Comment on faisait avant ? » (dossier autonome)
+const CA = require(path.join(root, 'comment-avant/js/data.js'));
+if (CA.QUESTIONS.length !== 20) fail('Comment avant : 20 questions attendues');
+if ([1, 2, 3, 4].some((n) => CA.QUESTIONS.filter((q) => q.manche === n).length !== 5)) fail('Comment avant : 4 manches de 5 attendues');
+CA.QUESTIONS.forEach((q, i) => { if (q.choices.length !== 4 || !['A', 'B', 'C', 'D'].includes(q.answer) || !q.explain) fail('Comment avant : question ' + (i + 1) + ' incomplète'); });
+if (errors) process.exit(1);
+fs.cpSync(path.join(root, 'comment-avant'), path.join(dist, 'comment-avant'), { recursive: true });
+console.log(`✓ Comment avant : ${CA.QUESTIONS.length} questions, 4 manches — copié dans dist/comment-avant/`);
 console.log(`✓ Données valides (${QUESTIONS.length} épreuves, manches ${per.join('+')}) — application copiée dans dist/`);
