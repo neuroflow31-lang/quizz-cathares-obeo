@@ -62,9 +62,11 @@ async function noOverflow(pg, label) {
       assert.equal(await pg.locator('.validate').getAttribute('aria-disabled'), 'true', 'validation impossible sans choix');
       // image : affichée avant la question, sauf si elle montrerait la réponse (décor OBEO jusqu'à la validation)
       const shownImg = () => pg.waitForFunction(() => { const x = document.querySelector('.photo .pic'); return x && x.complete && x.naturalWidth > 0; }, null, { timeout: 4000 }).then(() => true).catch(() => false);
-      const hasImg = fs.existsSync(path.join(DIR, 'assets', 'images', 'q' + String(i + 1).padStart(2, '0') + '.jpg'));
-      if (Q[i].imageAfter || !hasImg) assert.equal(await pg.locator('.photo.fallback').count(), 1, 'décor OBEO (image absente ou après validation) : question ' + (i + 1));
-      else assert.ok(await shownImg(), 'image de la question ' + (i + 1));
+      // les 20 images s'affichent (aucun décor de secours) ; celles qui montreraient la réponse sont floutées
+      assert.ok(await shownImg(), 'image de la question ' + (i + 1));
+      assert.equal(await pg.locator('.photo.fallback').count(), 0, 'aucun décor de secours : question ' + (i + 1));
+      assert.equal(await pg.locator('.photo.veiled').count(), Q[i].imageAfter ? 1 : 0, 'image floutée avant validation : question ' + (i + 1));
+      if (Q[i].imageAfter) assert.match(await pg.locator('.photo .pic').evaluate(x => getComputedStyle(x).filter), /blur\(34px\)/);
       if (i < 3 || i === 13 || i === 19) await noOverflow(pg, 'question ' + (i + 1));
       const good = i % 3 !== 2; // une question sur trois ratée volontairement
       const pick = good ? ok(i) : (ok(i) + 1) % 4;
@@ -77,7 +79,8 @@ async function noOverflow(pg, label) {
       assert.equal(await pg.locator('.answer.good').count(), 1); assert.equal(await txt(pg, '.answer.good .tx'), Q[i].choices[ok(i)]);
       assert.equal(await pg.locator('.answer.bad').count(), good ? 0 : 1);
       assert.equal(await txt(pg, '.zexp p'), Q[i].explain);
-      if (hasImg) assert.ok(await shownImg(), 'image affichée à la révélation : question ' + (i + 1));
+      assert.ok(await shownImg(), 'image affichée à la révélation : question ' + (i + 1));
+      assert.equal(await pg.locator('.photo.veiled').count(), 0, 'image nette après validation : question ' + (i + 1));
       assert.equal(await txt(pg, '.zexp h2'), '⚙️ Comment ça fonctionnait vraiment ?');
       assert.equal(await pg.locator('.zdet').count(), Q[i].detail ? 1 : 0, 'détail étonnant ' + (i + 1));
       if (Q[i].detail) assert.equal(await txt(pg, '.zdet p'), Q[i].detail);
@@ -145,19 +148,16 @@ async function noOverflow(pg, label) {
       await pg.close();
     }
 
-    /* ---- 5) images : décor OBEO provisoire tant que qNN.jpg manque ; une image déposée s'affiche sans autre modification ---- */
-    pg = await newPage(browser); await pg.click('.testlink');
-    assert.equal(await pg.locator('.gallery .gcell').count(), 20, 'galerie de test des 20 images');
-    await pg.click('.tmm >> nth=2'); await pg.waitForTimeout(300); assert.equal(await pg.locator('.photo.fallback').count(), 1); await pg.close();
+    /* ---- 5) images : galerie de test 20/20 ; décor OBEO seulement si un fichier qNN.jpg venait à manquer ---- */
+    pg = await newPage(browser); await pg.click('.testlink'); await pg.waitForTimeout(600);
+    assert.equal(await pg.locator('.gallery .gcell').count(), 20);
+    assert.equal(await pg.locator('.gallery .gcell:not(.missing)').count(), 20, 'galerie : 20 images présentes');
+    await pg.close();
     if (!process.env.AVANT_URL) {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'avant-img-'));
-      fs.cpSync(DIR, tmp, { recursive: true });
-      const src = path.join(__dirname, '..', 'animaux', 'assets', 'images'); const jpg = fs.readdirSync(src).find(f => f.endsWith('.jpg'));
-      fs.copyFileSync(path.join(src, jpg), path.join(tmp, 'assets', 'images', 'q03.jpg'));
-      pg = await newPage(browser, null, 'file://' + path.join(tmp, 'index.html')); await pg.click('.testlink'); await pg.waitForTimeout(400);
-      assert.equal(await pg.locator('.gallery .gcell:not(.missing)').count(), 1, 'galerie : q03 présente');
-      await pg.click('.tmm >> nth=2'); await pg.waitForTimeout(500);
-      assert.equal(await pg.locator('.photo.fallback').count(), 0, 'image q03.jpg affichée');
+      fs.cpSync(DIR, tmp, { recursive: true }); fs.rmSync(path.join(tmp, 'assets', 'images', 'q03.jpg'));
+      pg = await newPage(browser, null, 'file://' + path.join(tmp, 'index.html')); await pg.click('.testlink'); await pg.click('.tmm >> nth=2'); await pg.waitForTimeout(500);
+      assert.equal(await pg.locator('.photo.fallback').count(), 1, 'q03.jpg absente → décor OBEO');
       await pg.close(); fs.rmSync(tmp, { recursive: true, force: true });
     }
     console.log('E2E COMMENT-AVANT OK');

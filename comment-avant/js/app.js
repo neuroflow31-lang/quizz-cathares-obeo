@@ -131,7 +131,9 @@
     var box = h('div', { class: 'photo fallback' },
       h('img', { class: 'mark', src: 'assets/logo/obeo-clover-mark.png', alt: '' }),
       h('div', { class: 'num', text: String(i + 1), 'aria-hidden': 'true' }));
-    var src = QUESTIONS[i].imageAfter && !done ? '' : imgPath(i);   // image qui montrerait la réponse : seulement après validation
+    var src = imgPath(i);
+    // image qui montrerait la réponse : floutée (illisible) jusqu'à la validation, nette ensuite
+    if (QUESTIONS[i].imageAfter && !done) { box.classList.add('veiled'); box.appendChild(h('div', { class: 'veil-tag', text: 'Image dévoilée après la réponse' })); }
     if (src) {
       var img = h('img', { class: 'pic', src: src, alt: 'Illustration de la question ' + (i + 1) });
       img.addEventListener('load', function () { box.classList.remove('fallback'); });
@@ -251,7 +253,7 @@
     }
     s.appendChild(right);
     show(s);
-    if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · ' + d.niveau + ' · bonne réponse ' + d.answer + (d.imageAfter ? ' · image après validation' : '') }));
+    if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · ' + d.niveau + ' · bonne réponse ' + d.answer + (d.imageAfter ? ' · image floutée avant validation' : '') }));
   }
   function validateChoice(k) {
     var m = state.matches[state.idx];
@@ -365,7 +367,7 @@
       var src = imgPath(i), cell = h('div', { class: 'gcell missing', title: d.title }, h('b', { text: 'q' + (i < 9 ? '0' : '') + (i + 1) }), h('small', { text: 'absente' }));
       if (src) {
         var im = h('img', { src: src, alt: '' });
-        im.addEventListener('load', function () { cell.classList.remove('missing'); cell.lastChild.textContent = 'présente' + (d.imageAfter ? ' · après validation' : ''); });
+        im.addEventListener('load', function () { cell.classList.remove('missing'); cell.lastChild.textContent = 'présente' + (d.imageAfter ? ' · floutée avant réponse' : ''); });
         im.addEventListener('error', function () { im.remove(); });
         cell.insertBefore(im, cell.firstChild);
       }

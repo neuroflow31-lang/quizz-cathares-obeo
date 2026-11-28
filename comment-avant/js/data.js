@@ -7,7 +7,7 @@
    niveau : 'accessible' | 'intermédiaire' | 'difficile'
    Ordre des propositions : rééquilibré (5 bonnes réponses en A, B, C et D) avec ordonner(),
    sans changer aucun texte — la lettre d'origine du contenu fourni est indiquée en commentaire.
-   imageAfter : true si l'image montre la réponse → décor OBEO avant validation, image seulement à la révélation.
+   imageAfter : true si l'image montre la réponse → image floutée avant validation, nette à la révélation.
    ==================================================================================== */
 (function (root) {
   // place la bonne réponse (d'abord en position `from`) en position `to`, les autres gardent leur ordre
@@ -44,28 +44,28 @@
       explain: 'Le cadran provoquait une succession rapide d’ouvertures et de fermetures du circuit. Ces impulsions étaient comptées par le central :\n• chiffre 1 → 1 impulsion ;\n• chiffre 5 → 5 impulsions ;\n• chiffre 9 → 9 impulsions.\nLe réseau interprétait ensuite cette succession pour établir la communication.',
       detail: 'La composition était donc déjà une forme de codage électromécanique, bien avant les claviers numériques.',
       souvenir: 'Quelqu’un a-t-il déjà utilisé ce type de téléphone ?' },
-    { manche: 1, niveau: 'accessible', title: 'Les standards téléphoniques',
+    { manche: 1, niveau: 'accessible', imageAfter: true, title: 'Les standards téléphoniques',
       question: 'Pourquoi les premiers standards téléphoniques nécessitaient-ils une opératrice ?',
       // contenu fourni : bonne réponse B
       choices: ['Pour écouter la conversation et vérifier sa qualité', 'Pour brancher physiquement la ligne de l’appelant à celle du destinataire',
         'Pour alimenter électriquement chaque téléphone pendant l’appel', 'Pour noter manuellement la durée de chaque appel avant de le transmettre'], answer: 'B',
       explain: 'Les opératrices travaillaient devant de grands tableaux de connexion. Lorsqu’un abonné demandait un correspondant, l’opératrice utilisait des cordons munis de fiches pour relier physiquement deux circuits. On parlait littéralement de « mettre en communication ».',
       detail: 'On surnommait ces opératrices les « demoiselles du téléphone ».' },
-    { manche: 1, niveau: 'difficile', title: 'La TSF à lampes',
+    { manche: 1, niveau: 'difficile', imageAfter: true, title: 'La TSF à lampes',
       question: 'Pourquoi certains postes de TSF des années 1920 utilisaient-ils plusieurs batteries différentes ?',
       // contenu fourni : bonne réponse B
       choices: ordonner(['Une batterie servait à recevoir les stations françaises et l’autre les étrangères', 'Une servait au chauffage des filaments des lampes et une autre fournissait une tension plus élevée aux plaques',
         'Une servait au haut-parleur et l’autre uniquement à l’antenne', 'Une était utilisée le jour et l’autre la nuit'], 'B', 'D'), answer: 'D',
       explain: 'Les lampes électroniques avaient plusieurs besoins électriques. Une alimentation basse tension chauffait les filaments. Une autre alimentation, souvent beaucoup plus élevée, servait aux électrodes internes appelées plaques.',
       detail: 'Les anciens amateurs de radio parlaient couramment de batterie A, batterie B et parfois batterie C.' },
-    { manche: 1, niveau: 'accessible', title: 'La glacière domestique',
+    { manche: 1, niveau: 'accessible', imageAfter: true, title: 'La glacière domestique',
       question: 'Dans une glacière domestique ancienne, qu’est-ce qui produisait réellement le froid ?',
       // contenu fourni : bonne réponse C
       choices: ['Une petite pompe mécanique', 'L’évaporation d’alcool dans un serpentin', 'Un bloc de glace placé dans un compartiment isolé', 'Une circulation d’eau froide provenant du réseau'], answer: 'C',
       explain: 'La glacière ne fabriquait pas de froid. Un gros bloc de glace absorbait progressivement la chaleur intérieure en fondant. Il fallait donc :\n• remplacer régulièrement la glace ;\n• évacuer l’eau produite par la fonte.',
       detail: 'Dans certaines villes, des livreurs apportaient directement les blocs de glace aux particuliers.',
       souvenir: 'Avez-vous connu la livraison de glace ?' },
-    { manche: 1, niveau: 'intermédiaire', title: 'Le fer à repasser',
+    { manche: 1, niveau: 'intermédiaire', imageAfter: true, title: 'Le fer à repasser',
       question: 'Pourquoi certains fers à repasser anciens étaient-ils utilisés par paire ou avec une poignée amovible ?',
       // contenu fourni : bonne réponse B
       choices: ordonner(['Pour repasser deux types de tissus différents', 'Pour pouvoir chauffer un fer pendant que l’autre était utilisé',
@@ -73,7 +73,7 @@
       explain: 'Lorsque le fer refroidissait, il fallait le remettre sur le poêle. Avec plusieurs fers, on pouvait en utiliser un pendant qu’un autre chauffait. Certains modèles permettaient également de déplacer une poignée d’un fer chaud à l’autre.',
       souvenir: 'Avez-vous vu repasser avec des fers chauffés sur le poêle ?' },
     // ---------------- MANCHE 2 — ENVOYER UN MESSAGE AVANT INTERNET ----------------
-    { manche: 2, niveau: 'intermédiaire', title: 'Le « petit bleu »',
+    { manche: 2, niveau: 'intermédiaire', imageAfter: true, title: 'Le « petit bleu »',
       question: 'À Paris, que désignait souvent l’expression « envoyer un petit bleu » ?',
       // contenu fourni : bonne réponse B
       choices: ['Envoyer un billet de métro à quelqu’un', 'Envoyer un message par la poste pneumatique', 'Envoyer un télégramme international', 'Envoyer une facture de téléphone'], answer: 'B',
@@ -115,7 +115,7 @@
       // contenu fourni : bonne réponse B
       choices: ordonner(['Pour conserver les aliments dans l’obscurité totale', 'Pour laisser circuler l’air tout en empêchant l’entrée des insectes', 'Pour refroidir les aliments par conduction métallique', 'Pour empêcher l’humidité de sortir'], 'B', 'C'), answer: 'C',
       explain: 'Le principe reposait sur :\n• la ventilation ;\n• l’ombre ;\n• la protection contre les insectes.\nOn plaçait souvent le garde-manger dans l’endroit le plus frais possible de la maison.' },
-    { manche: 3, niveau: 'intermédiaire', title: 'La livraison de glace',
+    { manche: 3, niveau: 'intermédiaire', imageAfter: true, title: 'La livraison de glace',
       question: 'Comment certains clients indiquaient-ils autrefois au livreur de glace la quantité dont ils avaient besoin ?',
       // contenu fourni : bonne réponse A
       choices: ['En suspendant une carte chiffrée visible depuis la rue', 'En utilisant une cloche différente selon la quantité', 'En téléphonant obligatoirement au dépôt chaque matin', 'En laissant une bouteille vide devant la porte'], answer: 'A',
@@ -140,7 +140,7 @@
       // contenu fourni : bonne réponse B
       choices: ordonner(['Pour connaître automatiquement l’heure de Paris', 'Pour orienter correctement le cadran par rapport au nord', 'Pour corriger la température du mécanisme', 'Pour mesurer la hauteur du Soleil'], 'B', 'C'), answer: 'C',
       explain: 'Pour lire correctement l’heure solaire, l’instrument devait être orienté convenablement. Une petite boussole permettait donc de trouver l’orientation nécessaire. Certains modèles comprenaient également des réglages de latitude.' },
-    { manche: 4, niveau: 'difficile', title: 'Le réfrigérateur à absorption',
+    { manche: 4, niveau: 'difficile', imageAfter: true, title: 'Le réfrigérateur à absorption',
       question: 'Quel principe étonnant permettait à certains anciens réfrigérateurs de fonctionner au gaz sans compresseur électrique ?',
       // contenu fourni : bonne réponse A
       choices: ['Un cycle thermochimique utilisant la chaleur pour faire circuler un fluide réfrigérant', 'La combustion du gaz produisait directement du froid', 'Le gaz refroidissait simplement les parois métalliques', 'Une flamme alimentait une petite turbine électrique'], answer: 'A',
@@ -157,7 +157,7 @@
       choices: ['Les objectifs étaient trop lourds pour suivre les mouvements', 'Les matériaux photosensibles réagissaient beaucoup plus lentement à la lumière', 'Les appareils n’avaient pas de viseur', 'Le flash devait chauffer avant chaque photo'], answer: 'B',
       explain: 'Les premiers procédés photographiques avaient une sensibilité très faible. Il fallait donc laisser entrer la lumière pendant beaucoup plus longtemps qu’avec un appareil moderne. C’est l’une des raisons pour lesquelles les portraits anciens paraissent souvent très figés.',
       souvenir: 'Avez-vous dans votre famille de très anciens portraits de pose ?' },
-    { manche: 4, niveau: 'difficile', title: 'Défi final : une journée sans électricité',
+    { manche: 4, niveau: 'difficile', imageAfter: true, title: 'Défi final : une journée sans électricité',
       situation: 'Nous sommes en 1950. Une panne d’électricité dure toute la journée.',
       question: 'Parmi ces quatre solutions, laquelle aurait été la plus réaliste pour continuer à écouter les informations sans utiliser le réseau électrique domestique ?',
       // contenu fourni : bonne réponse A

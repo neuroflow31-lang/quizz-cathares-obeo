@@ -50,9 +50,11 @@ test('Comment avant : bonne réponse 5, mauvaise 0, aucun double comptage ; appr
     'De solides souvenirs et de belles découvertes !', 'De solides souvenirs et de belles découvertes !', 'Experts du quotidien d’autrefois !', 'Experts du quotidien d’autrefois !',
     'Une remarquable culture des techniques anciennes !', 'Une remarquable culture des techniques anciennes !', 'INCOLLABLES SUR LE MONDE D’AVANT !', 'INCOLLABLES SUR LE MONDE D’AVANT !']);
 });
-test('Comment avant : emplacements q01…q20 et version autonome sans ressource externe', () => {
-  assert.ok(fs.existsSync(path.join(root, 'comment-avant/assets/images')));
+test('Comment avant : 20 images q01…q20 (16:9), 8 floutées avant validation ; version autonome sans ressource externe', () => {
+  for (let n = 1; n <= 20; n++) { const b = fs.readFileSync(path.join(root, 'comment-avant/assets/images', 'q' + String(n).padStart(2, '0') + '.jpg')); assert.ok(b[0] === 0xff && b[1] === 0xd8, 'JPEG q' + n); }
+  assert.deepEqual(Q.map((q, i) => q.imageAfter ? i + 1 : 0).filter(Boolean), [2, 3, 4, 5, 6, 13, 17, 20]);
   const one = fs.readFileSync(path.join(root, 'comment-avant/COMMENT_ON_FAISAIT_AVANT_OBEO_AUTONOME.html'), 'utf8');
   assert.ok(!/src="(js|css|assets)\//.test(one) && !/href="(css|assets)\//.test(one) && !/https?:\/\//.test(one.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')));
   assert.ok(/obeo-comment-avant-v1/.test(one));
+  assert.equal((one.match(/"q\d\d":"data:image\/jpeg;base64,/g) || []).length, 20, '20 images intégrées');
 });

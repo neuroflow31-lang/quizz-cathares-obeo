@@ -385,3 +385,8 @@ button, input { font-family: inherit; }
 .rightcol.withsit .qtext { font-size: 34px; }
 .rightcol.withsit .answer { min-height: 76px; }
 .rightcol.withsit .btn.validate { height: 84px; }
+/* image qui montrerait la réponse : floutée jusqu'à la validation (aucun texte lisible) */
+.qcm .photo.veiled .pic { filter: blur(34px) saturate(.85); transform: scale(1.2); }
+.qcm .photo .veil-tag { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 2; background: rgba(22,79,74,.86); color: #F7F2E8;
+  border-radius: 999px; padding: 10px 26px; font-size: 24px; font-weight: 700; white-space: nowrap; }
+.qcm .photo .pic { z-index: 1; }
