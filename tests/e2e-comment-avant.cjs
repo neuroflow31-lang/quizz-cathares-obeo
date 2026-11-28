@@ -69,13 +69,21 @@ async function noOverflow(pg, label) {
       if (Q[i].imageAfter) assert.match(await pg.locator('.photo .pic').evaluate(x => getComputedStyle(x).filter), /blur\(34px\)/);
       if (i < 3 || i === 13 || i === 19) await noOverflow(pg, 'question ' + (i + 1));
       const good = i % 3 !== 2; // une question sur trois ratée volontairement
+      // indices : 5 points sans indice, 3 après l'indice 1, 1 après l'indice 2
+      const hints = i % 5 === 1 ? 1 : i % 5 === 3 ? 2 : 0;
+      assert.match(await txt(pg, '.potential'), /Points possibles : 5/);
+      assert.ok(await pg.locator('.hintbtn >> nth=1').isDisabled(), 'indice 2 seulement après l’indice 1');
+      if (hints >= 1) { await pg.click('text=INDICE 1'); assert.match(await txt(pg, '.potential'), /Points possibles : 3/); assert.equal(await txt(pg, '.hint.h1'), 'Indice 1 :' + Q[i].hint1); }
+      if (hints >= 2) { await pg.click('text=INDICE 2'); assert.match(await txt(pg, '.potential'), /Points possibles : 1/); assert.equal(await txt(pg, '.hint.h2'), 'Indice 2 :' + Q[i].hint2); }
+      if (hints) await noOverflow(pg, 'indices ' + (i + 1));
+      const pts = good ? [5, 3, 1][hints] : 0;
       const pick = good ? ok(i) : (ok(i) + 1) % 4;
       await pg.click('.answer >> nth=' + ((pick + 1) % 4)); await pg.click('.answer >> nth=' + pick); // changement d'avis avant validation
       assert.equal(await pg.locator('.answer.sel').count(), 1);
       assert.equal(await pg.locator('.zone').count(), 0, 'sélection sans révélation');
       await pg.click('.validate');
-      total += good ? 5 : 0;
-      assert.equal(await txt(pg, '.verdict'), good ? '✅ Bonne réponse ! +5 points' : 'Ce n’était pas la bonne réponse · 0 point');
+      total += pts;
+      assert.equal(await txt(pg, '.verdict'), good ? '✅ Bonne réponse ! +' + pts + ' point' + (pts > 1 ? 's' : '') + (hints ? ' (avec ' + hints + ' indice' + (hints > 1 ? 's' : '') + ')' : '') : 'Ce n’était pas la bonne réponse · 0 point');
       assert.equal(await pg.locator('.answer.good').count(), 1); assert.equal(await txt(pg, '.answer.good .tx'), Q[i].choices[ok(i)]);
       assert.equal(await pg.locator('.answer.bad').count(), good ? 0 : 1);
       assert.equal(await txt(pg, '.zexp p'), Q[i].explain);
@@ -88,7 +96,7 @@ async function noOverflow(pg, label) {
       if (Q[i].souvenir) { assert.equal(await txt(pg, '.zrel p'), Q[i].souvenir); assert.match(await txt(pg, '.zrel h2'), /sans points/); }
       assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : ' + total + ' / ' + (i + 1) * 5);
       // aucun double comptage
-      await pg.keyboard.press('a'); assert.equal((await st(pg)).matches[i].score, good ? 5 : 0);
+      await pg.keyboard.press('a'); assert.equal((await st(pg)).matches[i].score, pts);
       if (i < 3 || i === 13 || i === 19) await noOverflow(pg, 'révélation ' + (i + 1));
       if (i === 8) { // rechargement : reprise
         await pg.reload(); await pg.waitForTimeout(200);
@@ -130,6 +138,8 @@ async function noOverflow(pg, label) {
     await pg.click('#tb-next'); await pg.click('#tb-bad'); assert.match(await txt(pg, '.verdict'), /0 point/);
     await pg.click('#tb-next'); await pg.click('#tb-good'); assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 10 / 15');
     await pg.click('#tb-good'); assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 10 / 15', 'aucun double comptage');
+    await pg.click('#tb-next'); await pg.click('#tb-h2'); assert.match(await txt(pg, '.potential'), /Points possibles : 1/); await pg.click('#tb-good');
+    assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 11 / 20', 'indice 2 → 1 point');
     await pg.click('#tb-menu'); await pg.fill('.tmrow input', '40'); await pg.click('#tm-setscore');
     await pg.click('text=Après manche 1'); assert.match(await txt(pg, '.trans .gscore'), /SCORE : 25 \/ 25/);
     await pg.click('#tb-menu'); await pg.click('text=Après manche 2'); assert.match(await txt(pg, '.trans .gscore'), /\/ 50/);
@@ -144,7 +154,7 @@ async function noOverflow(pg, label) {
     /* ---- 4) affichage des 20 questions (avant et après révélation) en 16:9 et 4:3 ---- */
     for (const vp of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
       pg = await newPage(browser, vp); await pg.click('.testlink');
-      for (let i = 0; i < 20; i++) { await pg.click('#tb-menu').catch(() => {}); await pg.click('.tmm >> nth=' + i); await noOverflow(pg, 'question ' + (i + 1)); await pg.click('#tb-bad'); await pg.waitForTimeout(80); await noOverflow(pg, 'révélation ' + (i + 1) + ' ' + vp.width); }
+      for (let i = 0; i < 20; i++) { await pg.click('#tb-menu').catch(() => {}); await pg.click('.tmm >> nth=' + i); await noOverflow(pg, 'question ' + (i + 1)); await pg.click('#tb-h2'); await noOverflow(pg, 'indices question ' + (i + 1)); await pg.click('#tb-bad'); await pg.waitForTimeout(80); await noOverflow(pg, 'révélation ' + (i + 1) + ' ' + vp.width); }
       await pg.close();
     }
 

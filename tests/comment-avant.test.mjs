@@ -43,6 +43,16 @@ test('Comment avant : révélations, détails et « Vous vous en souvenez ? » (
   assert.ok(!/pression|aspir/i.test(Q[5].explain + Q[5].detail), 'Q6 ne dévoile pas Q7');
   assert.ok(!/automati/i.test(Q[1].explain + Q[1].detail), 'Q2 ne dévoile pas Q18');
 });
+test('Comment avant : 2 indices par question, sans la réponse ; barème 5 / 3 / 1', () => {
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  Q.forEach((q, i) => {
+    assert.ok(q.hint1 && q.hint2 && q.hint1 !== q.hint2, 'indices question ' + (i + 1));
+    [q.hint1, q.hint2].forEach(hh => assert.ok(!norm(hh).includes(norm(q.choices['ABCD'.indexOf(q.answer)])), 'indice sans la réponse : question ' + (i + 1)));
+  });
+  const pts = n => { const m = E.fresh(); for (let k = 0; k < n; k++) assert.ok(E.useHint(m)); E.answer(m, 0, 0); return m.score; };
+  assert.deepEqual([0, 1, 2].map(pts), [5, 3, 1]);
+  const m = E.fresh(); E.useHint(m); E.useHint(m); assert.equal(E.useHint(m), false); E.answer(m, 1, 0); assert.equal(m.score, 0); assert.equal(E.useHint(m), false);
+});
 test('Comment avant : bonne réponse 5, mauvaise 0, aucun double comptage ; appréciations', () => {
   const m = E.fresh(); assert.ok(E.answer(m, 3, 3)); assert.equal(m.score, 5); assert.equal(E.answer(m, 0, 3), false); assert.equal(m.score, 5);
   const w = E.fresh(); E.answer(w, 1, 3); assert.equal(w.score, 0); assert.equal(E.answer(E.fresh(), 4, 3), false);
