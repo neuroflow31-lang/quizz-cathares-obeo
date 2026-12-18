@@ -1,15 +1,18 @@
 /* Règles de « Noël dans le monde » (sans DOM : navigateur ET Node pour les tests).
-   Une seule équipe : bonne réponse = 5 points, mauvaise réponse = 0 point. 3 propositions A/B/C. */
+   Une seule équipe : bonne réponse = 5 points (3 après l'indice 1, 1 après l'indice 2), mauvaise réponse = 0 point. 3 propositions A/B/C. */
 (function (root) {
   var MATCH_MAX = 5, CHOICES = 3;
-  function fresh() { return { choice: null, status: 'playing', score: 0 }; }
+  var POINTS = [5, 3, 1];   // points possibles selon le nombre d'indices utilisés (0, 1, 2)
+  function fresh() { return { choice: null, status: 'playing', score: 0, hints: 0 }; }
+  function potential(m) { return POINTS[Math.min(m.hints || 0, 2)]; }
+  function useHint(m) { if (m.status !== 'playing' || (m.hints || 0) >= 2) return false; m.hints = (m.hints || 0) + 1; return true; }
   // valide la réponse choisie par le groupe ; une question jouée ne change plus (aucun double comptage)
   function answer(m, choice, correct) {
     if (m.status !== 'playing' || !(choice >= 0 && choice < CHOICES)) return false;
-    m.choice = choice; m.status = 'done'; m.score = choice === correct ? MATCH_MAX : 0;
+    m.choice = choice; m.status = 'done'; m.score = choice === correct ? potential(m) : 0;
     return true;
   }
-  // appréciation finale (score sur 150, toujours multiple de 5)
+  // appréciation finale (score sur 150 ; avec les indices il peut ne plus être multiple de 5 : paliers par intervalles)
   function appreciation(s) {
     if (s <= 45) return 'Le voyage de Noël ne fait que commencer !';
     if (s <= 75) return 'Beau tour du monde de Noël !';
@@ -17,7 +20,7 @@
     if (s <= 135) return 'Experts de Noël autour du monde !';
     return 'MAÎTRES DES NOËLS DU MONDE !';
   }
-  var api = { MATCH_MAX: MATCH_MAX, CHOICES: CHOICES, fresh: fresh, answer: answer, appreciation: appreciation };
+  var api = { MATCH_MAX: MATCH_MAX, CHOICES: CHOICES, POINTS: POINTS, fresh: fresh, potential: potential, useHint: useHint, answer: answer, appreciation: appreciation };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.NoelEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

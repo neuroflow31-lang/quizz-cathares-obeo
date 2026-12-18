@@ -34,6 +34,18 @@ test('Noël : l’étiquette de pays ne donne jamais la réponse', () => {
   const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   Q.forEach((q, i) => assert.ok(!norm(q.country).includes(norm(q.choices['ABC'.indexOf(q.answer)])), 'question ' + (i + 1)));
 });
+test('Noël : 2 indices par question, sans la réponse ; barème 5 / 3 / 1', () => {
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  Q.forEach((q, i) => {
+    assert.ok(q.hint1 && q.hint2 && q.hint1 !== q.hint2, 'indices question ' + (i + 1));
+    const good = norm(q.choices['ABC'.indexOf(q.answer)]);
+    [q.hint1, q.hint2].forEach(hh => assert.ok(good.length < 4 || !norm(hh).includes(good), 'indice sans la réponse : question ' + (i + 1)));
+  });
+  const pts = n => { const m = E.fresh(); for (let k = 0; k < n; k++) assert.ok(E.useHint(m)); E.answer(m, 0, 0); return m.score; };
+  assert.deepEqual([0, 1, 2].map(pts), [5, 3, 1]);
+  const m = E.fresh(); E.useHint(m); E.useHint(m); assert.equal(E.useHint(m), false); E.answer(m, 1, 0); assert.equal(m.score, 0); assert.equal(E.useHint(m), false);
+  assert.equal(E.appreciation(48), 'Beau tour du monde de Noël !'); assert.equal(E.appreciation(139), 'MAÎTRES DES NOËLS DU MONDE !');
+});
 test('Noël : +5 / 0, aucun double comptage ; appréciations finales', () => {
   const m = E.fresh(); assert.ok(E.answer(m, 2, 2)); assert.equal(m.score, 5); assert.equal(E.answer(m, 0, 2), false); assert.equal(m.score, 5);
   const w = E.fresh(); E.answer(w, 1, 2); assert.equal(w.score, 0); assert.equal(E.answer(E.fresh(), 3, 2), false);
