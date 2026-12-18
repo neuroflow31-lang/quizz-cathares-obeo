@@ -77,4 +77,13 @@ CA.QUESTIONS.forEach((q, i) => { if (q.choices.length !== 4 || !['A', 'B', 'C', 
 if (errors) process.exit(1);
 fs.cpSync(path.join(root, 'comment-avant'), path.join(dist, 'comment-avant'), { recursive: true });
 console.log(`✓ Comment avant : ${CA.QUESTIONS.length} questions, 4 manches — copié dans dist/comment-avant/`);
+// Quiz « Noël dans le monde » (dossier autonome)
+const NO = require(path.join(root, 'noel-dans-le-monde/js/data.js'));
+if (NO.QUESTIONS.length !== 30) fail('Noël : 30 questions attendues');
+if ([1, 2, 3, 4, 5, 6].some((n) => NO.QUESTIONS.filter((q) => q.manche === n).length !== 5)) fail('Noël : 6 manches de 5 attendues');
+NO.QUESTIONS.forEach((q, i) => { if (q.choices.length !== 3 || !['A', 'B', 'C'].includes(q.answer) || !q.explain) fail('Noël : question ' + (i + 1) + ' incomplète');
+  if (!fs.existsSync(path.join(root, 'noel-dans-le-monde/assets/images', q.image))) fail('Noël : visuel manquant ' + q.image); });
+if (errors) process.exit(1);
+fs.cpSync(path.join(root, 'noel-dans-le-monde'), path.join(dist, 'noel-dans-le-monde'), { recursive: true });
+console.log(`✓ Noël : ${NO.QUESTIONS.length} questions, 6 manches — copié dans dist/noel-dans-le-monde/`);
 console.log(`✓ Données valides (${QUESTIONS.length} épreuves, manches ${per.join('+')}) — application copiée dans dist/`);
