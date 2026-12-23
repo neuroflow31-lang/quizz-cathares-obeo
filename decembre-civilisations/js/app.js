@@ -128,13 +128,14 @@
   /* ---------- image 16:9 de la question (visuel de sa manche), décor OBEO si un fichier venait à manquer ---------- */
   function src(file) { return file ? CFG.imagesDir + file : ''; }
   function imgPath(i) { return src(QUESTIONS[i].image); }
+  // image qui montrerait la réponse : une autre image, nette et neutre, est affichée jusqu'à la validation
+  function srcBefore(i) { return src(QUESTIONS[i].imageBefore); }
   function imageBox(i, done) {
     var box = h('div', { class: 'photo fallback' },
       h('img', { class: 'mark', src: 'assets/logo/obeo-clover-mark.png', alt: '' }),
       h('div', { class: 'num', text: String(i + 1), 'aria-hidden': 'true' }));
-    var src = imgPath(i);
+    var src = (QUESTIONS[i].imageAfter && !done) ? srcBefore(i) : imgPath(i);
     // image qui montrerait la réponse : floutée (illisible) jusqu'à la validation, nette ensuite
-    if (QUESTIONS[i].imageAfter && !done) { box.classList.add('veiled'); box.appendChild(h('div', { class: 'veil-tag', text: 'Image dévoilée après la réponse' })); }
     if (src) {
       var img = h('img', { class: 'pic', src: src, alt: 'Illustration de la question ' + (i + 1) });
       img.addEventListener('load', function () { box.classList.remove('fallback'); });
@@ -260,7 +261,7 @@
     }
     s.appendChild(right);
     show(s);
-    if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · bonne réponse ' + d.answer + ' · ' + d.image + (d.imageAfter ? ' (floutée avant validation)' : '') }));
+    if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · bonne réponse ' + d.answer + ' · ' + d.image + (d.imageAfter ? ' (avant validation : ' + d.imageBefore + ')' : '') }));
   }
   var flashPot = false;
   function hint() {
@@ -383,7 +384,7 @@
       var isrc = imgPath(i), cell = h('div', { class: 'gcell missing', title: d.image }, h('b', { text: 'Q' + (i + 1) }), h('small', { text: 'absente' }));
       if (isrc) {
         var im = h('img', { src: isrc, alt: '' });
-        im.addEventListener('load', function () { cell.classList.remove('missing'); cell.lastChild.textContent = 'présente' + (d.imageAfter ? ' · floutée avant réponse' : ''); });
+        im.addEventListener('load', function () { cell.classList.remove('missing'); cell.lastChild.textContent = 'présente' + (d.imageAfter ? ' · montrée après la réponse' : ''); });
         im.addEventListener('error', function () { im.remove(); });
         cell.insertBefore(im, cell.firstChild);
       }

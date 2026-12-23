@@ -66,8 +66,10 @@ async function noOverflow(pg, label) {
       // les 30 images s'affichent (aucun décor de secours) ; celles qui montreraient la réponse sont floutées
       assert.ok(await shownImg(), 'image de la question ' + (i + 1));
       assert.equal(await pg.locator('.photo.fallback').count(), 0, 'aucun décor de secours : question ' + (i + 1));
-      assert.equal(await pg.locator('.photo.veiled').count(), Q[i].imageAfter ? 1 : 0, 'image floutée avant validation : question ' + (i + 1));
-      if (Q[i].imageAfter) assert.match(await pg.locator('.photo .pic').evaluate(x => getComputedStyle(x).filter), /blur\(34px\)/);
+      assert.equal(await pg.locator('.photo.veiled').count(), 0, 'aucune image floutée : question ' + (i + 1));
+      assert.equal(await pg.locator('.photo .pic').evaluate(x => getComputedStyle(x).filter), 'none', 'image nette : question ' + (i + 1));
+      const picBefore = await pg.locator('.photo .pic').getAttribute('src');
+      if (Q[i].imageAfter) assert.ok(!/^data:/.test(picBefore) ? picBefore.endsWith(Q[i].imageBefore) : picBefore !== await pg.evaluate(f => window.__OBEO_IMG && window.__OBEO_IMG[f], Q[i].image), 'image neutre avant validation : question ' + (i + 1));
       if (i < 3 || i === 13 || i === 19) await noOverflow(pg, 'question ' + (i + 1));
       const good = i % 3 !== 2; // une question sur trois ratée volontairement
       // indices : 5 points sans indice, 3 après l'indice 1, 1 après l'indice 2
@@ -91,6 +93,8 @@ async function noOverflow(pg, label) {
       assert.equal(await txt(pg, '.zexp .nature'), 'Repère : ' + Q[i].nature);
       assert.ok(await shownImg(), 'image affichée à la révélation : question ' + (i + 1));
       assert.equal(await pg.locator('.photo.veiled').count(), 0, 'image nette après validation : question ' + (i + 1));
+      const picAfter = await pg.locator('.photo .pic').getAttribute('src');
+      if (Q[i].imageAfter) assert.ok(/^data:/.test(picAfter) ? picAfter === await pg.evaluate(f => window.__OBEO_IMG[f], Q[i].image) : picAfter.endsWith(Q[i].image), 'image de la réponse après validation : question ' + (i + 1));
       assert.equal(await txt(pg, '.zexp h2'), '📖 Explication');
       assert.equal(await txt(pg, '.zans p'), L[ok(i)] + ' — ' + Q[i].choices[ok(i)], 'bonne réponse affichée');
       assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : ' + total + ' / ' + (i + 1) * 5);

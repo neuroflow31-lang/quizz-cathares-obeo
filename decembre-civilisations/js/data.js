@@ -6,7 +6,8 @@
    nature : repère affiché avec l'explication, pour distinguer le fait historique / scientifique,
             la croyance ou tradition religieuse et la coutume populaire
    image  : visuel de la question (assets/images/, pack « Décembre à travers les civilisations »), choisi pour ne pas montrer la réponse
-   imageAfter : true si le visuel montrerait la réponse → flouté jusqu'à la validation
+   imageAfter : true si le visuel montrerait la réponse → imageBefore (image nette et neutre) est affichée avant la validation,
+                puis image (qui illustre la réponse) après la validation. Aucune image floutée.
    Ordre des propositions : rééquilibré (10 bonnes réponses en A, 10 en B, 10 en C) avec ordonner(),
    sans changer aucun texte ; les questions à nombres ou à dates gardent leur ordre croissant.
    La lettre d'origine du cahier des charges est indiquée en commentaire.
@@ -98,7 +99,7 @@
       hint1: 'C’est une fête de la lumière.',
       hint2: '« Velitas » veut dire « petites bougies » en espagnol.',
       explain: 'Le 7 décembre, de nombreuses familles colombiennes allument des bougies et des lanternes devant les maisons, dans les rues ou sur les places. Cette soirée marque pour beaucoup le début de la saison de Noël.' },
-    { manche: 2, theme: 'Allemagne', nature: 'Coutume populaire', image: '10_traditions_monde.jpg', imageAfter: true, // le visuel montre des chaussures déposées
+    { manche: 2, theme: 'Allemagne', nature: 'Coutume populaire', image: '10_traditions_monde.jpg', imageAfter: true, imageBefore: '01_europe_avent.jpg', // avant validation : image neutre ; après : le visuel montre des chaussures déposées
       question: 'Dans plusieurs régions d’Allemagne, que déposent les enfants devant la porte le soir du 5 décembre ?',
       choices: ordonner(['Des chaussures ou bottes nettoyées', 'Une assiette de pain', 'Une cloche en bois'], 'A', 'C'), answer: 'C', // cahier des charges : A
       hint1: 'Saint Nicolas y glisse des friandises pendant la nuit.',
@@ -106,7 +107,7 @@
       explain: 'Selon la tradition de la Saint-Nicolas, les enfants laissent des chaussures ou bottes propres. Le matin du 6 décembre, ils peuvent y trouver noix, mandarines, friandises ou petits cadeaux.' },
 
     // ---------------- MANCHE 3 — L'EUROPE, DU GRAND NORD À LA MÉDITERRANÉE ----------------
-    { manche: 3, theme: 'Suède', nature: 'Coutume populaire', image: '07_traditions_insolites.jpg', imageAfter: true, // le visuel montre un bouc de paille
+    { manche: 3, theme: 'Suède', nature: 'Coutume populaire', image: '07_traditions_insolites.jpg', imageAfter: true, imageBefore: '03_nordiques_hiver.jpg', // avant validation : image neutre ; après : le visuel montre un bouc de paille
       question: 'Quel animal en paille est un ancien symbole de la période de Noël en Suède ?',
       choices: ordonner(['Le renne', 'La chèvre', 'Le cygne'], 'B', 'A'), answer: 'A', // cahier des charges : B
       hint1: 'Son nom suédois, « Julbock », contient le mot « bouc ».',
@@ -124,7 +125,7 @@
       hint1: 'C’est une activité qui se pratique au chaud, à l’intérieur.',
       hint2: 'C’est un mot finnois passé dans le monde entier.',
       explain: 'Le sauna de Noël est une tradition très présente en Finlande. Il est associé au calme, à la purification et à un moment familial avant les festivités.' },
-    { manche: 3, theme: 'Allemagne', nature: 'Coutume culinaire', image: '01_europe_avent.jpg', imageAfter: true, // le visuel montre des pâtisseries de Noël
+    { manche: 3, theme: 'Allemagne', nature: 'Coutume culinaire', image: '01_europe_avent.jpg', imageAfter: true, imageBefore: '10_traditions_monde.jpg', // avant validation : image neutre ; après : le visuel montre des pâtisseries de Noël
       question: 'Qu’est-ce que le Stollen allemand ?',
       choices: ordonner(['Une pâtisserie de Noël aux fruits secs', 'Une décoration en bois', 'Une soupe servie le 24 décembre'], 'A', 'C'), answer: 'C', // cahier des charges : A
       hint1: 'On le trouve sur les marchés de Noël, saupoudré de sucre glace.',
@@ -194,7 +195,7 @@
       hint1: 'C’est un plat salé à base de viande, recouvert de pâte.',
       hint2: 'Le haggis est écossais et le risotto est italien.',
       explain: 'La tourtière est une tourte à la viande fortement associée aux repas des fêtes au Québec, même si les recettes peuvent varier selon les familles et les régions.' },
-    { manche: 5, theme: 'Mexique', nature: 'Coutume populaire', image: '06_asie_amerique_latine.jpg', imageAfter: true, // le visuel montre une piñata étoilée
+    { manche: 5, theme: 'Mexique', nature: 'Coutume populaire', image: '06_asie_amerique_latine.jpg', imageAfter: true, imageBefore: '04_amerique_nord.jpg', // avant validation : image neutre ; après : le visuel montre une piñata étoilée
       question: 'Lors des Posadas mexicaines, quelle forme est traditionnellement très fréquente pour la piñata ?',
       choices: ordonner(['Une étoile', 'Un bateau', 'Une maison'], 'A', 'C'), answer: 'C', // cahier des charges : A
       hint1: 'Selon le récit chrétien, cette forme rappelle celle qui guida les Rois mages.',
@@ -202,7 +203,7 @@
       explain: 'La piñata étoilée est étroitement associée aux Posadas. Dans certaines traditions, ses pointes ont aussi reçu des interprétations religieuses symboliques.' },
 
     // ---------------- MANCHE 6 — SAVEURS ET SYMBOLES DE FIN D'ANNÉE ----------------
-    { manche: 6, theme: 'Suède', nature: 'Coutume culinaire', image: '02_sainte_lucie.jpg', imageAfter: true, // le visuel montre les brioches dorées
+    { manche: 6, theme: 'Suède', nature: 'Coutume culinaire', image: '02_sainte_lucie.jpg', imageAfter: true, imageBefore: '03_nordiques_hiver.jpg', // avant validation : image neutre ; après : le visuel montre les brioches dorées
       question: 'Quel ingrédient donne leur couleur jaune caractéristique aux brioches « lussekatter » servies autour de la Sainte-Lucie en Suède ?',
       choices: ['Safran', 'Curcuma', 'Miel'], answer: 'A', // cahier des charges : A
       hint1: 'C’est une épice précieuse, l’une des plus chères au monde.',
@@ -220,7 +221,7 @@
       hint1: 'C’est une grande ville du nord de l’Italie.',
       hint2: 'Elle est célèbre pour sa cathédrale, le Duomo, et pour la mode.',
       explain: 'Le panettone est historiquement associé à Milan. Cette grande brioche aux raisins et fruits confits s’est ensuite diffusée bien au-delà de l’Italie.' },
-    { manche: 6, theme: 'Royaume-Uni', nature: 'Coutume culinaire', image: '08_repas_monde.jpg', imageAfter: true, // le visuel montre un Christmas pudding
+    { manche: 6, theme: 'Royaume-Uni', nature: 'Coutume culinaire', image: '08_repas_monde.jpg', imageAfter: true, imageBefore: '12_hiver_monde.jpg', // avant validation : image neutre ; après : le visuel montre un Christmas pudding
       question: 'Quel dessert britannique de Noël, riche en fruits secs et épices, peut être servi flambé ?',
       choices: ['Christmas pudding', 'Victoria sponge', 'Lemon drizzle cake'], answer: 'A', // cahier des charges : A
       hint1: 'Son nom contient le mot « Christmas ».',

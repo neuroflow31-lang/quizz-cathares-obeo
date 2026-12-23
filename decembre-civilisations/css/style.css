@@ -459,7 +459,8 @@ button, input { font-family: inherit; }
 .home .art { background: var(--night); }
 .home h1 { font-size: 88px; line-height: 1.05; }
 .home .sub { color: var(--night); font-weight: 700; }
-.photo-bg .bgveil { background: radial-gradient(circle at 50% 50%, rgba(14,24,52,.76) 0%, rgba(14,24,52,.87) 60%, rgba(10,18,40,.94) 100%); }
+.photo-bg .bgveil { background: radial-gradient(circle at 50% 50%, rgba(14,24,52,.70) 0%, rgba(14,24,52,.62) 55%, rgba(10,18,40,.72) 100%); }
+.trans.photo-bg h1, .trans.photo-bg .done, .trans.photo-bg .gscore { text-shadow: 0 3px 18px rgba(0,0,0,.75); }
 .trans.photo-bg .gscore { color: #F0D28A; }
 .answer:nth-child(3) .lt { background: var(--night); }
 .kicker { background: var(--night-soft); color: var(--night); }

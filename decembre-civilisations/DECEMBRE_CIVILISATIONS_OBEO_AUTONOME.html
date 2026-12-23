@@ -467,7 +467,8 @@ button, input { font-family: inherit; }
 .home .art { background: var(--night); }
 .home h1 { font-size: 88px; line-height: 1.05; }
 .home .sub { color: var(--night); font-weight: 700; }
-.photo-bg .bgveil { background: radial-gradient(circle at 50% 50%, rgba(14,24,52,.76) 0%, rgba(14,24,52,.87) 60%, rgba(10,18,40,.94) 100%); }
+.photo-bg .bgveil { background: radial-gradient(circle at 50% 50%, rgba(14,24,52,.70) 0%, rgba(14,24,52,.62) 55%, rgba(10,18,40,.72) 100%); }
+.trans.photo-bg h1, .trans.photo-bg .done, .trans.photo-bg .gscore { text-shadow: 0 3px 18px rgba(0,0,0,.75); }
 .trans.photo-bg .gscore { color: #F0D28A; }
 .answer:nth-child(3) .lt { background: var(--night); }
 .kicker { background: var(--night-soft); color: var(--night); }
@@ -500,7 +501,8 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
    nature : repère affiché avec l'explication, pour distinguer le fait historique / scientifique,
             la croyance ou tradition religieuse et la coutume populaire
    image  : visuel de la question (assets/images/, pack « Décembre à travers les civilisations »), choisi pour ne pas montrer la réponse
-   imageAfter : true si le visuel montrerait la réponse → flouté jusqu'à la validation
+   imageAfter : true si le visuel montrerait la réponse → imageBefore (image nette et neutre) est affichée avant la validation,
+                puis image (qui illustre la réponse) après la validation. Aucune image floutée.
    Ordre des propositions : rééquilibré (10 bonnes réponses en A, 10 en B, 10 en C) avec ordonner(),
    sans changer aucun texte ; les questions à nombres ou à dates gardent leur ordre croissant.
    La lettre d'origine du cahier des charges est indiquée en commentaire.
@@ -592,7 +594,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       hint1: 'C’est une fête de la lumière.',
       hint2: '« Velitas » veut dire « petites bougies » en espagnol.',
       explain: 'Le 7 décembre, de nombreuses familles colombiennes allument des bougies et des lanternes devant les maisons, dans les rues ou sur les places. Cette soirée marque pour beaucoup le début de la saison de Noël.' },
-    { manche: 2, theme: 'Allemagne', nature: 'Coutume populaire', image: '10_traditions_monde.jpg', imageAfter: true, // le visuel montre des chaussures déposées
+    { manche: 2, theme: 'Allemagne', nature: 'Coutume populaire', image: '10_traditions_monde.jpg', imageAfter: true, imageBefore: '01_europe_avent.jpg', // avant validation : image neutre ; après : le visuel montre des chaussures déposées
       question: 'Dans plusieurs régions d’Allemagne, que déposent les enfants devant la porte le soir du 5 décembre ?',
       choices: ordonner(['Des chaussures ou bottes nettoyées', 'Une assiette de pain', 'Une cloche en bois'], 'A', 'C'), answer: 'C', // cahier des charges : A
       hint1: 'Saint Nicolas y glisse des friandises pendant la nuit.',
@@ -600,7 +602,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       explain: 'Selon la tradition de la Saint-Nicolas, les enfants laissent des chaussures ou bottes propres. Le matin du 6 décembre, ils peuvent y trouver noix, mandarines, friandises ou petits cadeaux.' },
 
     // ---------------- MANCHE 3 — L'EUROPE, DU GRAND NORD À LA MÉDITERRANÉE ----------------
-    { manche: 3, theme: 'Suède', nature: 'Coutume populaire', image: '07_traditions_insolites.jpg', imageAfter: true, // le visuel montre un bouc de paille
+    { manche: 3, theme: 'Suède', nature: 'Coutume populaire', image: '07_traditions_insolites.jpg', imageAfter: true, imageBefore: '03_nordiques_hiver.jpg', // avant validation : image neutre ; après : le visuel montre un bouc de paille
       question: 'Quel animal en paille est un ancien symbole de la période de Noël en Suède ?',
       choices: ordonner(['Le renne', 'La chèvre', 'Le cygne'], 'B', 'A'), answer: 'A', // cahier des charges : B
       hint1: 'Son nom suédois, « Julbock », contient le mot « bouc ».',
@@ -618,7 +620,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       hint1: 'C’est une activité qui se pratique au chaud, à l’intérieur.',
       hint2: 'C’est un mot finnois passé dans le monde entier.',
       explain: 'Le sauna de Noël est une tradition très présente en Finlande. Il est associé au calme, à la purification et à un moment familial avant les festivités.' },
-    { manche: 3, theme: 'Allemagne', nature: 'Coutume culinaire', image: '01_europe_avent.jpg', imageAfter: true, // le visuel montre des pâtisseries de Noël
+    { manche: 3, theme: 'Allemagne', nature: 'Coutume culinaire', image: '01_europe_avent.jpg', imageAfter: true, imageBefore: '10_traditions_monde.jpg', // avant validation : image neutre ; après : le visuel montre des pâtisseries de Noël
       question: 'Qu’est-ce que le Stollen allemand ?',
       choices: ordonner(['Une pâtisserie de Noël aux fruits secs', 'Une décoration en bois', 'Une soupe servie le 24 décembre'], 'A', 'C'), answer: 'C', // cahier des charges : A
       hint1: 'On le trouve sur les marchés de Noël, saupoudré de sucre glace.',
@@ -688,7 +690,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       hint1: 'C’est un plat salé à base de viande, recouvert de pâte.',
       hint2: 'Le haggis est écossais et le risotto est italien.',
       explain: 'La tourtière est une tourte à la viande fortement associée aux repas des fêtes au Québec, même si les recettes peuvent varier selon les familles et les régions.' },
-    { manche: 5, theme: 'Mexique', nature: 'Coutume populaire', image: '06_asie_amerique_latine.jpg', imageAfter: true, // le visuel montre une piñata étoilée
+    { manche: 5, theme: 'Mexique', nature: 'Coutume populaire', image: '06_asie_amerique_latine.jpg', imageAfter: true, imageBefore: '04_amerique_nord.jpg', // avant validation : image neutre ; après : le visuel montre une piñata étoilée
       question: 'Lors des Posadas mexicaines, quelle forme est traditionnellement très fréquente pour la piñata ?',
       choices: ordonner(['Une étoile', 'Un bateau', 'Une maison'], 'A', 'C'), answer: 'C', // cahier des charges : A
       hint1: 'Selon le récit chrétien, cette forme rappelle celle qui guida les Rois mages.',
@@ -696,7 +698,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       explain: 'La piñata étoilée est étroitement associée aux Posadas. Dans certaines traditions, ses pointes ont aussi reçu des interprétations religieuses symboliques.' },
 
     // ---------------- MANCHE 6 — SAVEURS ET SYMBOLES DE FIN D'ANNÉE ----------------
-    { manche: 6, theme: 'Suède', nature: 'Coutume culinaire', image: '02_sainte_lucie.jpg', imageAfter: true, // le visuel montre les brioches dorées
+    { manche: 6, theme: 'Suède', nature: 'Coutume culinaire', image: '02_sainte_lucie.jpg', imageAfter: true, imageBefore: '03_nordiques_hiver.jpg', // avant validation : image neutre ; après : le visuel montre les brioches dorées
       question: 'Quel ingrédient donne leur couleur jaune caractéristique aux brioches « lussekatter » servies autour de la Sainte-Lucie en Suède ?',
       choices: ['Safran', 'Curcuma', 'Miel'], answer: 'A', // cahier des charges : A
       hint1: 'C’est une épice précieuse, l’une des plus chères au monde.',
@@ -714,7 +716,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       hint1: 'C’est une grande ville du nord de l’Italie.',
       hint2: 'Elle est célèbre pour sa cathédrale, le Duomo, et pour la mode.',
       explain: 'Le panettone est historiquement associé à Milan. Cette grande brioche aux raisins et fruits confits s’est ensuite diffusée bien au-delà de l’Italie.' },
-    { manche: 6, theme: 'Royaume-Uni', nature: 'Coutume culinaire', image: '08_repas_monde.jpg', imageAfter: true, // le visuel montre un Christmas pudding
+    { manche: 6, theme: 'Royaume-Uni', nature: 'Coutume culinaire', image: '08_repas_monde.jpg', imageAfter: true, imageBefore: '12_hiver_monde.jpg', // avant validation : image neutre ; après : le visuel montre un Christmas pudding
       question: 'Quel dessert britannique de Noël, riche en fruits secs et épices, peut être servi flambé ?',
       choices: ['Christmas pudding', 'Victoria sponge', 'Lemon drizzle cake'], answer: 'A', // cahier des charges : A
       hint1: 'Son nom contient le mot « Christmas ».',
@@ -894,13 +896,14 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
   /* ---------- image 16:9 de la question (visuel de sa manche), décor OBEO si un fichier venait à manquer ---------- */
   function src(file) { return (file && window.__OBEO_IMG[file]) || ''; }
   function imgPath(i) { return src(QUESTIONS[i].image); }
+  // image qui montrerait la réponse : une autre image, nette et neutre, est affichée jusqu'à la validation
+  function srcBefore(i) { return src(QUESTIONS[i].imageBefore); }
   function imageBox(i, done) {
     var box = h('div', { class: 'photo fallback' },
       h('img', { class: 'mark', src: window.__OBEO_MARK, alt: '' }),
       h('div', { class: 'num', text: String(i + 1), 'aria-hidden': 'true' }));
-    var src = imgPath(i);
+    var src = (QUESTIONS[i].imageAfter && !done) ? srcBefore(i) : imgPath(i);
     // image qui montrerait la réponse : floutée (illisible) jusqu'à la validation, nette ensuite
-    if (QUESTIONS[i].imageAfter && !done) { box.classList.add('veiled'); box.appendChild(h('div', { class: 'veil-tag', text: 'Image dévoilée après la réponse' })); }
     if (src) {
       var img = h('img', { class: 'pic', src: src, alt: 'Illustration de la question ' + (i + 1) });
       img.addEventListener('load', function () { box.classList.remove('fallback'); });
@@ -1026,7 +1029,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
     }
     s.appendChild(right);
     show(s);
-    if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · bonne réponse ' + d.answer + ' · ' + d.image + (d.imageAfter ? ' (floutée avant validation)' : '') }));
+    if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · bonne réponse ' + d.answer + ' · ' + d.image + (d.imageAfter ? ' (avant validation : ' + d.imageBefore + ')' : '') }));
   }
   var flashPot = false;
   function hint() {
@@ -1149,7 +1152,7 @@ window.__OBEO_IMG = {"00_couverture_decembre_monde.jpg":"data:image/jpeg;base64,
       var isrc = imgPath(i), cell = h('div', { class: 'gcell missing', title: d.image }, h('b', { text: 'Q' + (i + 1) }), h('small', { text: 'absente' }));
       if (isrc) {
         var im = h('img', { src: isrc, alt: '' });
-        im.addEventListener('load', function () { cell.classList.remove('missing'); cell.lastChild.textContent = 'présente' + (d.imageAfter ? ' · floutée avant réponse' : ''); });
+        im.addEventListener('load', function () { cell.classList.remove('missing'); cell.lastChild.textContent = 'présente' + (d.imageAfter ? ' · montrée après la réponse' : ''); });
         im.addEventListener('error', function () { im.remove(); });
         cell.insertBefore(im, cell.firstChild);
       }

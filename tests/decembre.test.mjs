@@ -69,7 +69,8 @@ test('Décembre : visuels installés et utilisés ; version autonome sans ressou
   const imgs = fs.readdirSync(path.join(root, 'decembre-civilisations/assets/images')).filter(f => f.endsWith('.jpg'));
   assert.equal(imgs.length, 13);
   for (let n = 0; n <= 12; n++) assert.ok(imgs.some(f => f.startsWith(String(n).padStart(2, '0') + '_')), 'image du ZIP n° ' + n);
-  const used = new Set([D.CONFIG.homeImage, D.CONFIG.finalImage].concat(D.MANCHES.map(m => m.image), Q.map(q => q.image)));
+  const used = new Set([D.CONFIG.homeImage, D.CONFIG.finalImage].concat(D.MANCHES.map(m => m.image), Q.map(q => q.image), Q.filter(q => q.imageAfter).map(q => q.imageBefore)));
+  Q.forEach((q, i) => { if (q.imageAfter) assert.ok(q.imageBefore && q.imageBefore !== q.image, 'image neutre avant validation : question ' + (i + 1)); });
   used.forEach(f => assert.ok(imgs.includes(f), 'image présente : ' + f));
   assert.equal(used.size, 13, 'les 13 visuels du ZIP servent');
   const one = fs.readFileSync(path.join(root, 'decembre-civilisations/DECEMBRE_CIVILISATIONS_OBEO_AUTONOME.html'), 'utf8');
