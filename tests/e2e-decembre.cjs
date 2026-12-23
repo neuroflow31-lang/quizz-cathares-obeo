@@ -56,7 +56,6 @@ async function noOverflow(pg, label) {
       assert.equal(await txt(pg, '.gscore'), 'Score général : ' + total + ' / ' + i * 5);
       assert.equal(await pg.locator('.answer').count(), 3);
       assert.equal(await txt(pg, '.kicker'), '🌍 ' + Q[i].theme.toUpperCase());
-      assert.equal(await pg.locator('.hintbtn, .potential').count(), 0, 'pas d’indice');
       assert.equal(await txt(pg, '.qtext'), Q[i].question);
       // aucun spoiler avant validation
       const body = await pg.locator('#stage').innerText();
@@ -71,15 +70,21 @@ async function noOverflow(pg, label) {
       if (Q[i].imageAfter) assert.match(await pg.locator('.photo .pic').evaluate(x => getComputedStyle(x).filter), /blur\(34px\)/);
       if (i < 3 || i === 13 || i === 19) await noOverflow(pg, 'question ' + (i + 1));
       const good = i % 3 !== 2; // une question sur trois ratée volontairement
-      const hints = 0;
-      const pts = good ? 5 : 0;
+      // indices : 5 points sans indice, 3 après l'indice 1, 1 après l'indice 2
+      const hints = i % 5 === 1 ? 1 : i % 5 === 3 ? 2 : 0;
+      assert.match(await txt(pg, '.potential'), /Points possibles : 5/);
+      assert.ok(await pg.locator('.hintbtn >> nth=1').isDisabled(), 'indice 2 seulement après l’indice 1');
+      if (hints >= 1) { await pg.click('text=INDICE 1'); assert.match(await txt(pg, '.potential'), /Points possibles : 3/); assert.equal(await txt(pg, '.hint.h1'), 'Indice 1 :' + Q[i].hint1); }
+      if (hints >= 2) { await pg.click('text=INDICE 2'); assert.match(await txt(pg, '.potential'), /Points possibles : 1/); assert.equal(await txt(pg, '.hint.h2'), 'Indice 2 :' + Q[i].hint2); }
+      if (hints) await noOverflow(pg, 'indices ' + (i + 1));
+      const pts = good ? [5, 3, 1][hints] : 0;
       const pick = good ? ok(i) : (ok(i) + 1) % 3;
       await pg.click('.answer >> nth=' + ((pick + 1) % 3)); await pg.click('.answer >> nth=' + pick); // changement d'avis avant validation
       assert.equal(await pg.locator('.answer.sel').count(), 1);
       assert.equal(await pg.locator('.zone').count(), 0, 'sélection sans révélation');
       await pg.click('.validate');
       total += pts;
-      assert.equal(await txt(pg, '.verdict'), good ? '✅ Bonne réponse ! +5 points' : '❌ Mauvaise réponse · 0 point');
+      assert.equal(await txt(pg, '.verdict'), good ? '✅ Bonne réponse ! +' + pts + ' point' + (pts > 1 ? 's' : '') + (hints ? ' (avec ' + hints + ' indice' + (hints > 1 ? 's' : '') + ')' : '') : '❌ Mauvaise réponse · 0 point');
       assert.equal(await pg.locator('.answer.good').count(), 1); assert.equal(await txt(pg, '.answer.good .tx'), Q[i].choices[ok(i)]);
       assert.equal(await pg.locator('.answer.bad').count(), good ? 0 : 1);
       assert.equal(await txt(pg, '.zexp p'), Q[i].explain);
@@ -132,8 +137,8 @@ async function noOverflow(pg, label) {
     await pg.click('#tb-next'); await pg.click('#tb-bad'); assert.match(await txt(pg, '.verdict'), /0 point/);
     await pg.click('#tb-next'); await pg.click('#tb-good'); assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 10 / 15');
     await pg.click('#tb-good'); assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 10 / 15', 'aucun double comptage');
-    await pg.click('#tb-next'); await pg.click('#tb-good');
-    assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 15 / 20');
+    await pg.click('#tb-next'); await pg.click('#tb-h2'); assert.match(await txt(pg, '.potential'), /Points possibles : 1/); await pg.click('#tb-good');
+    assert.equal(await txt(pg, '.nextrow .gnow'), 'Score général : 11 / 20', 'indice 2 → 1 point');
     await pg.click('#tb-menu'); await pg.fill('.tmrow input', '70'); await pg.click('#tm-setscore');
     await pg.click('text=Après manche 1'); assert.match(await txt(pg, '.trans .gscore'), /SCORE : 25 \/ 25/);
     await pg.click('#tb-menu'); await pg.click('text=Après manche 4'); assert.match(await txt(pg, '.trans .gscore'), /SCORE GÉNÉRAL : 70 \/ 100/);
@@ -149,7 +154,7 @@ async function noOverflow(pg, label) {
     /* ---- 4) affichage des 30 questions (avant et après révélation) en 16:9 et 4:3 ---- */
     for (const vp of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
       pg = await newPage(browser, vp); await pg.click('.testlink');
-      for (let i = 0; i < 30; i++) { await pg.click('#tb-menu').catch(() => {}); await pg.click('.tmm >> nth=' + i); await noOverflow(pg, 'question ' + (i + 1)); await pg.click('#tb-bad'); await pg.waitForTimeout(80); await noOverflow(pg, 'révélation ' + (i + 1) + ' ' + vp.width); }
+      for (let i = 0; i < 30; i++) { await pg.click('#tb-menu').catch(() => {}); await pg.click('.tmm >> nth=' + i); await noOverflow(pg, 'question ' + (i + 1)); await pg.click('#tb-h2'); await noOverflow(pg, 'indices question ' + (i + 1)); await pg.click('#tb-bad'); await pg.waitForTimeout(80); await noOverflow(pg, 'révélation ' + (i + 1) + ' ' + vp.width); }
       await pg.close();
     }
 

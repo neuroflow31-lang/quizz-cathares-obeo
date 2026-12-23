@@ -44,6 +44,17 @@ test('Décembre : précisions exigées (Hanoucca, Bodhi Day, croyance ≠ fait)'
   assert.match(Q[4].explain, /Selon les traditions bouddhistes.*peut varier/); assert.match(Q[4].explain, /8 décembre/); assert.match(Q[4].explain, /mahayana/);
   assert.match(Q[0].nature, /Fait astronomique/); assert.match(Q[3].nature, /religieuse/); assert.match(Q[6].nature, /culturelle/);
 });
+test('Décembre : 2 indices par question, sans la réponse ; barème 5 / 3 / 1', () => {
+  Q.forEach((q, i) => {
+    assert.ok(q.hint1 && q.hint2 && q.hint1 !== q.hint2, 'indices question ' + (i + 1));
+    const good = norm(q.choices['ABC'.indexOf(q.answer)]);
+    [q.hint1, q.hint2].forEach(hh => assert.ok(good.length < 4 || !norm(hh).includes(good), 'indice sans la réponse : question ' + (i + 1)));
+  });
+  const pts = n => { const m = E.fresh(); for (let k = 0; k < n; k++) assert.ok(E.useHint(m)); E.answer(m, 0, 0); return m.score; };
+  assert.deepEqual([0, 1, 2].map(pts), [5, 3, 1]);
+  const m = E.fresh(); E.useHint(m); E.useHint(m); assert.equal(E.useHint(m), false); E.answer(m, 1, 0); assert.equal(m.score, 0); assert.equal(E.useHint(m), false);
+  assert.equal(E.appreciation(48), 'Beaux explorateurs des traditions !'); assert.equal(E.appreciation(139), 'MAÎTRES DU TOUR DU MONDE DE DÉCEMBRE !');
+});
 test('Décembre : +5 / 0, aucun double comptage ; appréciations finales', () => {
   const m = E.fresh(); assert.ok(E.answer(m, 2, 2)); assert.equal(m.score, 5); assert.equal(E.answer(m, 0, 2), false); assert.equal(m.score, 5);
   const w = E.fresh(); E.answer(w, 1, 2); assert.equal(w.score, 0); assert.equal(E.answer(E.fresh(), 3, 2), false);
@@ -56,14 +67,14 @@ test('Décembre : +5 / 0, aucun double comptage ; appréciations finales', () =>
 });
 test('Décembre : visuels installés et utilisés ; version autonome sans ressource externe, images en base64', () => {
   const imgs = fs.readdirSync(path.join(root, 'decembre-civilisations/assets/images')).filter(f => f.endsWith('.jpg'));
-  assert.equal(imgs.length, 16);
+  assert.equal(imgs.length, 13);
   for (let n = 0; n <= 12; n++) assert.ok(imgs.some(f => f.startsWith(String(n).padStart(2, '0') + '_')), 'image du ZIP n° ' + n);
   const used = new Set([D.CONFIG.homeImage, D.CONFIG.finalImage].concat(D.MANCHES.map(m => m.image), Q.map(q => q.image)));
   used.forEach(f => assert.ok(imgs.includes(f), 'image présente : ' + f));
-  assert.equal(used.size, 16, 'les 16 visuels servent');
+  assert.equal(used.size, 13, 'les 13 visuels du ZIP servent');
   const one = fs.readFileSync(path.join(root, 'decembre-civilisations/DECEMBRE_CIVILISATIONS_OBEO_AUTONOME.html'), 'utf8');
   assert.ok(!/src="(js|css|assets)\//.test(one) && !/href="(css|assets)\//.test(one) && !/https?:\/\//.test(one.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')));
   assert.ok(!/@import|url\(\s*['"]?(?!data:)[a-z]/i.test(one.match(/<style>[\s\S]*?<\/style>/)[0]), 'aucune police ni ressource CSS externe');
-  assert.equal((one.match(/"[0-9a-z_]+\.jpg":"data:image\/jpeg;base64,/g) || []).length, 16, '16 visuels intégrés');
+  assert.equal((one.match(/"[0-9a-z_]+\.jpg":"data:image\/jpeg;base64,/g) || []).length, 13, '13 visuels intégrés');
   assert.ok(/obeo-decembre-civilisations-v1/.test(one));
 });

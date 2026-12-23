@@ -1,5 +1,5 @@
 /* « Décembre à travers le monde » — quiz collectif OBEO : une seule équipe, 30 questions A/B/C, 6 manches, 150 points.
-   L'animateur sélectionne la réponse proposée par le groupe puis la valide : bonne réponse = 5 points.
+   L'animateur sélectionne la réponse proposée par le groupe puis la valide : bonne réponse = 5 points (3 ou 1 avec indices).
    Aucune dépendance, aucun serveur nécessaire (ouverture directe de index.html). Règles : js/engine.js · Contenu : js/data.js */
 (function () {
   'use strict';
@@ -214,10 +214,20 @@
     s.appendChild(header());
     // colonne gauche : image 16:9 puis, après validation, la révélation
     var left = h('div', { class: 'leftcol' }, imageBox(i, done));
-    if (!done) left.appendChild(h('p', { class: 'talk', text: 'Prenez le temps d’en discuter ensemble, puis l’animateur sélectionne la réponse du groupe et la valide.' }));
+    if (!done) {
+      // indices : chacun réduit les points possibles (5 → 3 → 1)
+      left.appendChild(h('div', { class: 'hintrow' },
+        h('button', { class: 'hintbtn' + (m.hints >= 1 ? ' used' : ''), disabled: m.hints >= 1 ? 'disabled' : null, onclick: hint }, 'INDICE 1'),
+        h('button', { class: 'hintbtn' + (m.hints >= 2 ? ' used' : ''), disabled: m.hints !== 1 ? 'disabled' : null, onclick: hint }, 'INDICE 2'),
+        h('div', { class: 'potential' + (flashPot ? ' flash' : ''), html: 'Points possibles : <b>' + E.potential(m) + '</b>' })));
+      flashPot = false;
+      if (m.hints >= 1) left.appendChild(h('div', { class: 'hint h1' }, h('b', { text: 'Indice 1 :' }), d.hint1));
+      if (m.hints >= 2) left.appendChild(h('div', { class: 'hint h2' }, h('b', { text: 'Indice 2 :' }), d.hint2));
+      if (!m.hints) left.appendChild(h('p', { class: 'talk', text: 'Prenez le temps d’en discuter ensemble. Besoin d’aide ? Un indice : la question vaudra 3 points, puis 1.' }));
+    }
     else {
       var okTxt = LETTERS[ok] + ' — ' + d.choices[ok];
-      left.appendChild(h('div', { class: 'verdict pop ' + (m.score ? 'good' : 'bad'), text: m.score ? '✅ Bonne réponse ! +5 points' : '❌ Mauvaise réponse · 0 point' }));
+      left.appendChild(h('div', { class: 'verdict pop ' + (m.score ? 'good' : 'bad'), text: m.score ? '✅ Bonne réponse ! +' + m.score + ' point' + (m.score > 1 ? 's' : '') + (m.hints ? ' (avec ' + m.hints + ' indice' + (m.hints > 1 ? 's' : '') + ')' : '') : '❌ Mauvaise réponse · 0 point' }));
       left.appendChild(h('div', { class: 'zone zans' }, h('h2', { text: 'La bonne réponse' }), h('p', { text: okTxt })));
       left.appendChild(h('div', { class: 'zone zexp' + (d.explain.length > 400 ? ' long' : '') }, h('h2', { text: '📖 Explication' }), d.nature ? h('div', { class: 'nature', text: 'Repère : ' + d.nature }) : null, h('p', { text: d.explain })));
     }
@@ -251,6 +261,13 @@
     s.appendChild(right);
     show(s);
     if (state.test) s.appendChild(h('div', { class: 'testtag', text: 'TEST · question ' + (i + 1) + ' · bonne réponse ' + d.answer + ' · ' + d.image + (d.imageAfter ? ' (floutée avant validation)' : '') }));
+  }
+  var flashPot = false;
+  function hint() {
+    var m = state.matches[state.idx];
+    if (!E.useHint(m)) return;
+    flashPot = true; tone([520], 0.12);
+    animate = false; match();
   }
   function validateChoice(k) {
     var m = state.matches[state.idx];
@@ -340,6 +357,8 @@
     if (state.screen === 'match') {
       testbar.appendChild(b('◀ Préc.', function () { toMatch(state.idx - 1); }, 'tb-prev'));
       testbar.appendChild(b('Suiv. ▶', function () { toMatch(state.idx + 1); }, 'tb-next'));
+      testbar.appendChild(b('Indice 1', function () { if (!state.matches[state.idx].hints) hint(); }, 'tb-h1'));
+      testbar.appendChild(b('Indice 2', function () { var m = state.matches[state.idx]; if (!m.hints) E.useHint(m); hint(); }, 'tb-h2'));
       LETTERS.forEach(function (L, k) { testbar.appendChild(b('Choisir ' + L, function () { validateChoice(k); }, 'tb-' + L)); });
       testbar.appendChild(b('Bonne réponse', function () { validateChoice(correctOf(state.idx)); }, 'tb-good'));
       testbar.appendChild(b('Mauvaise réponse', function () { validateChoice((correctOf(state.idx) + 1) % 3); }, 'tb-bad'));
