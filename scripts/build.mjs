@@ -86,4 +86,13 @@ NO.QUESTIONS.forEach((q, i) => { if (q.choices.length !== 3 || !['A', 'B', 'C'].
 if (errors) process.exit(1);
 fs.cpSync(path.join(root, 'noel-dans-le-monde'), path.join(dist, 'noel-dans-le-monde'), { recursive: true });
 console.log(`✓ Noël : ${NO.QUESTIONS.length} questions, 6 manches — copié dans dist/noel-dans-le-monde/`);
+// Quiz « Décembre à travers le monde » (dossier autonome)
+const DC = require(path.join(root, 'decembre-civilisations/js/data.js'));
+if (DC.QUESTIONS.length !== 30) fail('Décembre : 30 questions attendues');
+if ([1, 2, 3, 4, 5, 6].some((n) => DC.QUESTIONS.filter((q) => q.manche === n).length !== 5)) fail('Décembre : 6 manches de 5 attendues');
+DC.QUESTIONS.forEach((q, i) => { if (q.choices.length !== 3 || !['A', 'B', 'C'].includes(q.answer) || !q.explain || !q.theme || !q.nature) fail('Décembre : question ' + (i + 1) + ' incomplète');
+  if (!fs.existsSync(path.join(root, 'decembre-civilisations/assets/images', q.image))) fail('Décembre : visuel manquant ' + q.image); });
+if (errors) process.exit(1);
+fs.cpSync(path.join(root, 'decembre-civilisations'), path.join(dist, 'decembre-civilisations'), { recursive: true });
+console.log(`✓ Décembre : ${DC.QUESTIONS.length} questions, 6 manches — copié dans dist/decembre-civilisations/`);
 console.log(`✓ Données valides (${QUESTIONS.length} épreuves, manches ${per.join('+')}) — application copiée dans dist/`);
